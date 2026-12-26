@@ -4,6 +4,8 @@ Unofficial port of **Unreal Tournament (2017)** from Unreal Engine 4.15 to **Unr
 
 > **Moving to Unreal Engine 5.9.** The project is being ported from UE 5.8 to **UE 5.9** (in progress). The builds you can download today are still **UE 5.8.0**; 5.9 builds are not released yet. 5.9 clients and servers will not be network-compatible with 5.8, so the move will need a fresh install.
 
+> **Community:** [UT4-Hub Discord](https://discord.gg/u9NwRyqWWQ)
+
 | | |
 |---|---|
 | Engine (current release builds) | Unreal Engine 5.8.0 — UE 5.9 port in progress |
