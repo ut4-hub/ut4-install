@@ -341,6 +341,10 @@ natively on both Apple Silicon and Intel Macs.
 oras pull ghcr.io/ut4-hub/ut4-install:mac-5.8
 tar -I zstd -xf ut4-client-mac.tar.zst
 xattr -dr com.apple.quarantine UnrealTournament.app   # clears the download quarantine
+# re-sign without the app sandbox (required: see "Mouse won't turn the view" below)
+codesign --force --deep --sign - --identifier com.itpick.UnrealTournament58 UnrealTournament.app
+codesign --verify --deep --strict UnrealTournament.app
+codesign -d --entitlements - UnrealTournament.app | grep app-sandbox   # must print nothing
 open UnrealTournament.app
 ```
 
@@ -361,8 +365,8 @@ Without this permission the symptoms are confusing rather than obvious:
 
 A master server reached over the public internet works without it; only LAN addresses are gated.
 
-> **Launch it with `open`, not by running the binary directly.** A direct launch bypasses the
-> app sandbox and its entitlements, which breaks networking and login.
+> **A build that is still sandboxed can stop with a crash before it starts** (`libsecinit`, `SIGTRAP`)
+> when its binary is run directly. Re-sign it as shown above.
 
 ### Troubleshooting
 
