@@ -45,6 +45,18 @@ if [ "$PLAT" = win64 ] && [ ! -e "$STAGE/$want" ] && [ -e "$STAGE/UnrealTourname
 [ -e "$STAGE/$want" ] || { echo "X $STAGE/$want not found: is <staged_dir> the Saved/StagedBuilds/<Platform> directory itself?" >&2; exit 1; }
 echo "== $([ $PUBLISH = 1 ] && echo PUBLISH || echo DRY-RUN): $PLAT  stage=$STAGE  tag=$TAG  store=$STORE  prefix='${PREFIX}'  exclude='${UT_EXCLUDE}'"
 
+# mac: the UE build leaves the app sandboxed (no mouse-look; a directly launched copy traps before main) and with a
+# signature that does not verify. Sign it here, so the published files are right without the installer's re-sign.
+if [ "$PLAT" = mac ]; then
+  command -v codesign >/dev/null || { echo "X mac builds must be published from a Mac (codesign)" >&2; exit 1; }
+  APP="$STAGE/UnrealTournament.app"
+  codesign --force --deep --sign - --identifier com.itpick.UnrealTournament59 "$APP"
+  codesign --verify --deep --strict "$APP" || { echo "X $APP: signature does not verify" >&2; exit 1; }
+  ENT="$(codesign -d --entitlements - "$APP" 2>/dev/null)"
+  case "$ENT" in *app-sandbox*) echo "X $APP is still sandboxed" >&2; exit 1 ;; esac
+  echo "== mac app signed ad-hoc, unsandboxed, signature verified"
+fi
+
 if [ "$PUBLISH" = 1 ]; then
   command -v gh >/dev/null || { echo "X gh required for --publish" >&2; exit 1; }
   for t in "$STORE" "$TAG"; do
